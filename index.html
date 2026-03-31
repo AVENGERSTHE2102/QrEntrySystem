@@ -1,0 +1,467 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COLOSSEUM ACCESS - Login</title>
+  <style>
+    /* ========================================
+       CYBERPUNK NEON COLOR PALETTE
+       ======================================== */
+    :root {
+      --neon-green: #39ff14;
+      --neon-cyan: #00ffff;
+      --neon-pink: #ff006e;
+      --neon-yellow: #ffff00;
+      --neon-purple: #b700ff;
+      --dark-bg: #0a0f0a;
+      --darker-bg: #050812;
+      --card-dark: #0d1117;
+      --text-light: #ffffff;
+      --text-muted: #a0aec0;
+      
+      /* Glow success colors */
+      --success-primary: #39ff14;
+      --success-secondary: #0099ff;
+      
+      /* Glow error colors */
+      --error-primary: #ff0040;
+      --error-secondary: #ff3366;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Courier New', monospace;
+      color: var(--text-light);
+      background: linear-gradient(-45deg, var(--dark-bg), var(--darker-bg), #0a0a1a, var(--dark-bg));
+      background-size: 400% 400%;
+      animation: gradientShift 20s ease infinite;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Subtle grid overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: 
+        radial-gradient(circle at 20% 50%, rgba(57, 255, 20, 0.04) 0%, transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(0, 255, 255, 0.03) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 540px;
+      background: var(--dark-bg);
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      box-shadow: 
+        0 0 80px rgba(57, 255, 20, 0.25),
+        0 0 40px rgba(0, 255, 255, 0.15),
+        inset 0 0 0 1px rgba(57, 255, 20, 0.15);
+      position: relative;
+      z-index: 10;
+      border: 1px solid rgba(57, 255, 20, 0.15);
+    }
+
+    /* ========================================
+       HEADER & TYPOGRAPHY
+       ======================================== */
+    .header {
+      padding: 48px 32px 40px;
+      border-bottom: 1px solid rgba(57, 255, 20, 0.2);
+      background: linear-gradient(180deg, rgba(57, 255, 20, 0.08) 0%, transparent 100%);
+      text-align: center;
+    }
+
+    .title {
+      margin: 0;
+      font-size: clamp(1.8rem, 7vw, 4rem);
+      font-weight: 900;
+      letter-spacing: clamp(0.08em, 2vw, 0.2em);
+      text-transform: uppercase;
+      color: var(--neon-green);
+      text-shadow: 
+        0 0 20px rgba(57, 255, 20, 0.9),
+        0 0 40px rgba(57, 255, 20, 0.6),
+        0 0 60px rgba(57, 255, 20, 0.4),
+        0 0 80px rgba(57, 255, 20, 0.2);
+      animation: titleGlow 2s ease-in-out infinite;
+      line-height: 1;
+      word-break: break-word;
+      overflow-wrap: break-word;
+    }
+
+    @keyframes titleGlow {
+      0%, 100% {
+        text-shadow: 
+          0 0 20px rgba(57, 255, 20, 0.9),
+          0 0 40px rgba(57, 255, 20, 0.6),
+          0 0 60px rgba(57, 255, 20, 0.4),
+          0 0 80px rgba(57, 255, 20, 0.2);
+      }
+      50% {
+        text-shadow: 
+          0 0 30px rgba(57, 255, 20, 1),
+          0 0 60px rgba(57, 255, 20, 0.8),
+          0 0 80px rgba(57, 255, 20, 0.6),
+          0 0 100px rgba(57, 255, 20, 0.3);
+      }
+    }
+
+    .subtitle {
+      margin: clamp(8px, 3vw, 16px) 0 0;
+      color: var(--neon-cyan);
+      font-size: clamp(0.7rem, 2.5vw, 1.1rem);
+      letter-spacing: clamp(0.05em, 1vw, 0.12em);
+      text-transform: uppercase;
+      opacity: 0.85;
+      text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+      font-weight: 700;
+      word-break: break-word;
+      overflow-wrap: break-word;
+    }
+
+    /* ========================================
+       LOGIN FORM STYLES
+       ======================================== */
+    .login-container {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card-dark);
+      padding: 60px 40px;
+      border: 2px solid rgba(57, 255, 20, 0.3);
+      box-shadow: 
+        0 0 80px rgba(57, 255, 20, 0.25),
+        0 0 40px rgba(0, 255, 255, 0.15);
+      animation: containerGlow 3s ease-in-out infinite;
+    }
+
+    @keyframes containerGlow {
+      0%, 100% {
+        box-shadow: 
+          0 0 80px rgba(57, 255, 20, 0.25),
+          0 0 40px rgba(0, 255, 255, 0.15);
+      }
+      50% {
+        box-shadow: 
+          0 0 120px rgba(57, 255, 20, 0.35),
+          0 0 60px rgba(0, 255, 255, 0.25);
+      }
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 50px;
+      border-bottom: 1px solid rgba(57, 255, 20, 0.2);
+      padding-bottom: 30px;
+    }
+
+    .login-title {
+      margin: 0;
+      font-size: 3rem;
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--neon-green);
+      text-shadow: 
+        0 0 20px rgba(57, 255, 20, 0.9),
+        0 0 40px rgba(57, 255, 20, 0.6),
+        0 0 60px rgba(57, 255, 20, 0.4);
+      animation: titleGlow 2s ease-in-out infinite;
+      line-height: 1.2;
+    }
+
+    .login-subtitle {
+      margin: 16px 0 0;
+      color: var(--neon-cyan);
+      font-size: 0.95rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      text-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 28px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 10px;
+      color: var(--neon-cyan);
+      font-size: 0.85rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-shadow: 0 0 8px rgba(0, 255, 255, 0.4);
+      font-weight: 700;
+    }
+
+    input[type="text"],
+    input[type="password"] {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid rgba(57, 255, 20, 0.3);
+      background: rgba(13, 17, 23, 0.6);
+      color: var(--text-light);
+      font-family: 'Courier New', monospace;
+      font-size: 1rem;
+      letter-spacing: 0.05em;
+      transition: all 0.3s ease;
+      box-shadow: 0 0 15px rgba(57, 255, 20, 0.15);
+    }
+
+    input[type="text"]:focus,
+    input[type="password"]:focus {
+      outline: none;
+      border-color: var(--neon-green);
+      background: rgba(13, 17, 23, 0.9);
+      box-shadow: 
+        0 0 30px rgba(57, 255, 20, 0.6),
+        0 0 60px rgba(57, 255, 20, 0.4);
+      color: var(--neon-green);
+    }
+
+    input::placeholder {
+      color: var(--text-muted);
+      opacity: 0.6;
+    }
+
+    /* Error Message */
+    .error-message {
+      display: none;
+      margin-bottom: 24px;
+      padding: 16px;
+      border: 2px solid var(--error-primary);
+      background: linear-gradient(135deg, rgba(255, 0, 64, 0.1) 0%, rgba(255, 0, 64, 0.05) 100%);
+      color: #ff6688;
+      font-size: 0.95rem;
+      letter-spacing: 0.08em;
+      text-align: center;
+      text-shadow: 0 0 10px rgba(255, 0, 64, 0.6);
+      animation: errorShake 0.5s ease;
+      box-shadow: 0 0 30px rgba(255, 0, 64, 0.4);
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    @keyframes errorShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    /* Login Button */
+    .login-btn {
+      width: 100%;
+      padding: 18px;
+      border: 2px solid var(--neon-green);
+      background: transparent;
+      color: var(--neon-green);
+      font-size: 1.1rem;
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Courier New', monospace;
+      text-shadow: 0 0 12px rgba(57, 255, 20, 0.7);
+      box-shadow: 
+        0 0 20px rgba(57, 255, 20, 0.5),
+        inset 0 0 20px rgba(57, 255, 20, 0.1);
+      margin-top: 10px;
+    }
+
+    .login-btn:not(:disabled):hover {
+      background: rgba(57, 255, 20, 0.15);
+      box-shadow: 
+        0 0 35px rgba(57, 255, 20, 0.8),
+        0 0 60px rgba(57, 255, 20, 0.6),
+        inset 0 0 25px rgba(57, 255, 20, 0.2);
+      transform: scale(1.02);
+    }
+
+    .login-btn:not(:disabled):active {
+      transform: scale(0.98);
+    }
+
+    .login-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      color: var(--neon-yellow);
+      border-color: var(--neon-yellow);
+      text-shadow: 0 0 8px rgba(255, 255, 0, 0.5);
+      box-shadow: 
+        0 0 20px rgba(255, 255, 0, 0.3),
+        inset 0 0 20px rgba(255, 255, 0, 0.05);
+      animation: loadingPulse 1s ease-in-out infinite;
+    }
+
+    @keyframes loadingPulse {
+      0%, 100% {
+        opacity: 0.6;
+        text-shadow: 0 0 8px rgba(255, 255, 0, 0.5);
+      }
+      50% {
+        opacity: 1;
+        text-shadow: 0 0 15px rgba(255, 255, 0, 0.8);
+      }
+    }
+
+    @media (max-width: 600px) {
+      .login-container {
+        padding: 40px 28px;
+      }
+
+      .login-title {
+        font-size: 2.4rem;
+      }
+
+      .login-subtitle {
+        font-size: 0.85rem;
+      }
+
+      input[type="text"],
+      input[type="password"] {
+        padding: 12px 14px;
+        font-size: 0.95rem;
+      }
+
+      .login-btn {
+        padding: 16px;
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="login-header">
+      <h1 class="login-title">GDGC<br>ACCESS</h1>
+      <p class="login-subtitle">→ Authorized Entry Only ←</p>
+    </div>
+
+    <form id="loginForm">
+      <div class="error-message" id="errorMsg"></div>
+
+      <div class="form-group">
+        <label for="username">Username</label>
+        <input
+          type="text"
+          id="username"
+          name="username"
+          placeholder="Enter your username"
+          required
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input
+          type="password"
+          id="password"
+          name="password"
+          placeholder="Enter your password"
+          required
+          autocomplete="off"
+        />
+      </div>
+
+      <button
+        type="submit"
+        class="login-btn"
+        id="submitBtn"
+      >
+        ENTER SYSTEM
+      </button>
+    </form>
+  </div>
+
+  <script>
+    // ================================
+    // LOGIN SYSTEM - CLIENT SIDE
+    // ================================
+    
+    const form = document.getElementById("loginForm");
+    const submitBtn = document.getElementById("submitBtn");
+    const errorMsg = document.getElementById("errorMsg");
+    const usernameInput = document.getElementById("username");
+    const passwordInput = document.getElementById("password");
+
+    // Correct credentials
+    const CORRECT_USERNAME = "GDGC";
+    const CORRECT_PASSWORD = "gdgc@2026";
+    const SCANNER_PAGE = "scanner.html";
+
+    function hideError() {
+      errorMsg.classList.remove("show");
+      errorMsg.textContent = "";
+    }
+
+    function showError(message) {
+      errorMsg.textContent = message;
+      errorMsg.classList.add("show");
+    }
+
+    function setLoading(isLoading) {
+      submitBtn.disabled = isLoading;
+      submitBtn.textContent = isLoading
+        ? "VERIFYING ACCESS..."
+        : "ENTER SYSTEM";
+    }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      hideError();
+
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value.trim();
+
+      if (!username || !password) {
+        showError("USERNAME AND PASSWORD REQUIRED");
+        return;
+      }
+
+      setLoading(true);
+
+      // Simulate verification delay for UX feedback
+      setTimeout(() => {
+        if (username === CORRECT_USERNAME && password === CORRECT_PASSWORD) {
+          // Correct credentials - grant access
+          window.location.href = SCANNER_PAGE;
+        } else {
+          // Wrong credentials - deny access
+          showError("ACCESS DENIED - INVALID CREDENTIALS");
+          passwordInput.value = "";
+          passwordInput.focus();
+          setLoading(false);
+        }
+      }, 1500);
+    });
+
+    // Focus username input on page load
+    usernameInput.focus();
+  </script>
+</body>
+</html>

@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GDGC - Scanner</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box
+    }
+
+    :root {
+      --g: #39ff14;
+      --c: #00ffff;
+      --y: #ffff00;
+      --r: #ff0040;
+      --bg: #0a0f0a;
+      --dbg: #050812;
+      --w: #ffffff;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Courier New", monospace;
+      background: linear-gradient(135deg, var(--bg) 0%, var(--dbg) 100%);
+      color: var(--w);
+      letter-spacing: .15em;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      padding: 20px;
+      gap: 20px
+    }
+
+    .header {
+      text-align: center
+    }
+
+    .title {
+      font-size: 2.5rem;
+      font-weight: bold;
+      color: var(--g);
+      letter-spacing: .2em;
+      margin-bottom: 5px;
+      text-shadow: 0 0 20px rgba(57, 255, 20, .8), 0 0 40px rgba(57, 255, 20, .4);
+      animation: titleGlow 2s ease-in-out infinite;
+    }
+
+    @keyframes titleGlow {
+
+      0%,
+      100% {
+        text-shadow: 0 0 20px rgba(57, 255, 20, .8), 0 0 40px rgba(57, 255, 20, .4)
+      }
+
+      50% {
+        text-shadow: 0 0 30px rgba(57, 255, 20, 1), 0 0 60px rgba(57, 255, 20, .6)
+      }
+    }
+
+    .subtitle {
+      color: var(--c);
+      font-size: .9rem;
+      letter-spacing: .25em;
+      opacity: .9
+    }
+
+    .scanner {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px
+    }
+
+    .scanner-frame {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      aspect-ratio: 1;
+      border: 3px solid rgba(57, 255, 20, .4);
+      border-radius: 10px;
+      box-shadow: 0 0 30px rgba(57, 255, 20, .3), inset 0 0 30px rgba(57, 255, 20, .1);
+      background: rgba(10, 15, 10, .5);
+      overflow: hidden;
+    }
+
+    .scanner-frame::before {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 2px solid rgba(0, 255, 255, .35);
+      border-radius: 8px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .scanner-frame::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border: 2px solid rgba(57, 255, 20, .2);
+      border-radius: 10px;
+      pointer-events: none;
+      z-index: 4;
+      animation: framePulse 1.8s ease-in-out infinite;
+    }
+
+    @keyframes framePulse {
+
+      0%,
+      100% {
+        box-shadow: 0 0 12px rgba(57, 255, 20, .25), inset 0 0 8px rgba(57, 255, 20, .2)
+      }
+
+      50% {
+        box-shadow: 0 0 26px rgba(57, 255, 20, .55), inset 0 0 14px rgba(57, 255, 20, .45)
+      }
+    }
+
+    #reader {
+      width: 100%;
+      height: 100%
+    }
+
+    #reader video {
+      object-fit: cover
+    }
+
+    .scanner-line {
+      position: absolute;
+      left: 10%;
+      width: 80%;
+      height: 2px;
+      background: linear-gradient(to right, rgba(0, 255, 255, 0), rgba(0, 255, 255, .95), rgba(0, 255, 255, 0));
+      box-shadow: 0 0 18px rgba(0, 255, 255, .8);
+      animation: scanSweep 2s linear infinite;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    @keyframes scanSweep {
+      0% {
+        top: 14%;
+        opacity: .55
+      }
+
+      50% {
+        opacity: 1
+      }
+
+      100% {
+        top: 86%;
+        opacity: .55
+      }
+    }
+
+    .scan-label {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: var(--c);
+      font-size: .95rem;
+      letter-spacing: .14em;
+      text-shadow: 0 0 15px rgba(0, 255, 255, .6);
+      pointer-events: none;
+      z-index: 6;
+      text-transform: uppercase;
+      animation: scanPulse 1.5s ease-in-out infinite;
+    }
+
+    @keyframes scanPulse {
+
+      0%,
+      100% {
+        opacity: .6
+      }
+
+      50% {
+        opacity: 1
+      }
+    }
+
+    .controls {
+      text-align: center;
+      padding: 20px
+    }
+
+    .status {
+      font-size: 1.1rem;
+      color: var(--g);
+      text-shadow: 0 0 10px rgba(57, 255, 20, .6);
+      letter-spacing: .15em;
+      min-height: 30px
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 8, 18, .95);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      backdrop-filter: blur(8px);
+    }
+
+    .overlay.show {
+      display: flex
+    }
+
+    .overlay-content {
+      text-align: center;
+      padding: 40px;
+      width: 90%;
+      max-width: 400px;
+      border: 2px solid rgba(57, 255, 20, .5);
+      border-radius: 15px;
+      box-shadow: 0 0 40px rgba(57, 255, 20, .3);
+      background: rgba(10, 15, 10, .8);
+    }
+
+    .overlay.scanning .overlay-content {
+      border-color: rgba(255, 255, 0, .5);
+      box-shadow: 0 0 40px rgba(255, 255, 0, .3)
+    }
+
+    .overlay.ok .overlay-content {
+      border-color: rgba(57, 255, 20, .8);
+      box-shadow: 0 0 60px rgba(57, 255, 20, .5)
+    }
+
+    .overlay.bad .overlay-content {
+      border-color: rgba(255, 0, 64, .8);
+      box-shadow: 0 0 60px rgba(255, 0, 64, .5)
+    }
+
+    #resultTitle {
+      font-size: 1.8rem;
+      margin-bottom: 20px;
+      letter-spacing: .15em
+    }
+
+    .overlay.scanning #resultTitle {
+      color: var(--y);
+      animation: loadingPulse 1s ease-in-out infinite
+    }
+
+    .overlay.ok #resultTitle {
+      color: var(--g);
+      text-shadow: 0 0 20px rgba(57, 255, 20, .8)
+    }
+
+    .overlay.bad #resultTitle {
+      color: var(--r);
+      text-shadow: 0 0 20px rgba(255, 0, 64, .8)
+    }
+
+    @keyframes loadingPulse {
+
+      0%,
+      100% {
+        opacity: .7
+      }
+
+      50% {
+        opacity: 1
+      }
+    }
+
+    .details {
+      margin: 20px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px
+    }
+
+    .d-ticketid {
+      padding: 10px;
+      border: 1px solid rgba(0, 255, 255, .4);
+      border-radius: 6px;
+      font-size: .95rem;
+      color: var(--c);
+      letter-spacing: .1em;
+      background: rgba(0, 255, 255, .05);
+    }
+
+    .d-name {
+      padding: 10px;
+      border: 1px solid rgba(57, 255, 20, .4);
+      border-radius: 6px;
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: var(--g);
+      letter-spacing: .08em;
+    }
+
+    .d-status {
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: bold;
+      letter-spacing: .12em
+    }
+
+    .d-status.allowed {
+      border: 1px solid rgba(57, 255, 20, .4);
+      color: var(--g)
+    }
+
+    .d-status.used {
+      border: 1px solid rgba(255, 0, 64, .4);
+      color: var(--r)
+    }
+
+    .d-status.invalid {
+      border: 1px solid rgba(255, 255, 0, .4);
+      color: var(--y)
+    }
+
+    .meta {
+      color: rgba(255, 255, 0, .8);
+      font-size: .85rem;
+      margin-top: 15px;
+      letter-spacing: .1em
+    }
+
+    .overlay-actions {
+      margin-top: 25px
+    }
+
+    .btn-done {
+      padding: 12px 40px;
+      font-size: 1rem;
+      font-family: "Courier New", monospace;
+      font-weight: bold;
+      letter-spacing: .15em;
+      color: var(--w);
+      background: rgba(57, 255, 20, .1);
+      border: 2px solid var(--g);
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all .3s ease;
+      box-shadow: 0 0 15px rgba(57, 255, 20, .3);
+    }
+
+    .btn-done:hover:not(:disabled) {
+      background: rgba(57, 255, 20, .2);
+      box-shadow: 0 0 25px rgba(57, 255, 20, .6);
+      transform: scale(1.05)
+    }
+
+    .btn-done:active:not(:disabled) {
+      transform: scale(.98)
+    }
+
+    .btn-done:disabled {
+      opacity: .5;
+      cursor: not-allowed
+    }
+
+    @media(max-width:600px) {
+      .app {
+        padding: 15px;
+        gap: 15px
+      }
+
+      .title {
+        font-size: 1.8rem
+      }
+
+      .subtitle {
+        font-size: .8rem
+      }
+
+      .scanner-frame {
+        max-width: 300px;
+        border-width: 2px
+      }
+
+      .overlay-content {
+        margin: 20px;
+        padding: 30px 20px
+      }
+
+      #resultTitle {
+        font-size: 1.4rem
+      }
+
+      .d-name {
+        font-size: 1.05rem
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header class="header">
+      <h1 class="title">GDGC</h1>
+      <p class="subtitle">→ EVENT ENTRY SYSTEM ←</p>
+    </header>
+    <section class="scanner">
+      <div class="scanner-frame">
+        <div id="reader"></div>
+        <div class="scanner-line"></div>
+        <div class="scan-label">Scan QR or Barcode</div>
+      </div>
+    </section>
+    <section class="controls">
+      <div id="statusText" class="status">SCANNER READY</div>
+    </section>
+  </main>
+
+  <div id="resultOverlay" class="overlay">
+    <div class="overlay-content">
+      <h2 id="resultTitle"></h2>
+      <div id="details" class="details" style="display:none"></div>
+      <p id="overlayHint" class="meta"></p>
+      <div class="overlay-actions">
+        <button id="doneBtn" class="btn-done" type="button" disabled>DONE</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <!-- ONLY JS PART CHANGED BELOW — rest remains SAME -->
+
+  <script>
+    const API_URL = "https://script.google.com/macros/s/AKfycbxPbu5TpL0XnA0yw-g17nfU9xUzS_Y_xN2mm4QHYgFmmszGlXquU5w4cUa1GcBCb-kFeA/exec";
+
+    const SUPPORTED_FORMATS = [
+      Html5QrcodeSupportedFormats.QR_CODE,
+      Html5QrcodeSupportedFormats.CODE_128,
+      Html5QrcodeSupportedFormats.CODE_39,
+      Html5QrcodeSupportedFormats.EAN_13,
+      Html5QrcodeSupportedFormats.EAN_8
+    ];
+
+    const statusText = document.getElementById("statusText");
+    const overlay = document.getElementById("resultOverlay");
+    const resultTitle = document.getElementById("resultTitle");
+    const detailsDiv = document.getElementById("details");
+    const overlayHint = document.getElementById("overlayHint");
+    const doneBtn = document.getElementById("doneBtn");
+
+    let html5QrCode;
+    let processing = false;
+    let scannerRunning = false;
+    let lastScannedValue = "";
+    let lastScannedAt = 0;
+    let ticketsMap = {};
+    let dataLoaded = false;
+    const DEBOUNCE_MS = 1500;
+
+    const setStatus = msg => statusText.textContent = msg;
+
+    function sanitize(raw) {
+      const t = String(raw || "").trim().toUpperCase();
+      if (!t || t.length < 4 || t.length > 64) return "";
+      if (!/^[A-Z0-9\-_/]+$/.test(t)) return "";
+      return t;
+    }
+
+    // ✅ UPDATED UI
+    function showResult(type, payload = {}) {
+      const name = payload.fullName || "";
+      const tid = payload.ticketId || "";
+      const team = payload.teamName || "";
+      const role = payload.role || "";
+
+      if (type === "VALID") {
+        overlay.className = "overlay show ok";
+        resultTitle.textContent = "✓ ENTRY APPROVED";
+        detailsDiv.innerHTML =
+          `${tid ? `<div class="d-ticketid">Ticket ID: ${tid}</div>` : ""}
+       ${name ? `<div class="d-name">Name: ${name}</div>` : ""}
+       ${team ? `<div class="d-name">Team: ${team}</div>` : ""}
+       ${role ? `<div class="d-name">Role: ${role}</div>` : ""}
+       <div class="d-status allowed">✓ ALLOWED</div>`;
+
+      } else if (type === "ALREADY_USED") {
+        overlay.className = "overlay show bad";
+        resultTitle.textContent = "⚠ ALREADY SCANNED";
+        detailsDiv.innerHTML =
+          `${tid ? `<div class="d-ticketid">Ticket ID: ${tid}</div>` : ""}
+       ${name ? `<div class="d-name">Name: ${name}</div>` : ""}
+       ${team ? `<div class="d-name">Team: ${team}</div>` : ""}
+       ${role ? `<div class="d-name">Role: ${role}</div>` : ""}
+       <div class="d-status used">✗ ALREADY SCANNED</div>`;
+
+      } else {
+        overlay.className = "overlay show bad";
+        resultTitle.textContent = "✗ ACCESS DENIED";
+        detailsDiv.innerHTML =
+          `${tid ? `<div class="d-ticketid">Ticket ID: ${tid}</div>` : ""}
+       <div class="d-status invalid">⚠ INVALID TICKET</div>`;
+      }
+
+      detailsDiv.style.display = "block";
+      overlayHint.textContent = "Press DONE to scan next attendee";
+      doneBtn.disabled = false;
+    }
+
+    // ✅ UPDATED DATA LOAD
+    async function loadAllTickets() {
+      try {
+        setStatus("LOADING TICKETS...");
+        const response = await fetch(`${API_URL}?action=getAll`);
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const result = await response.json();
+
+        if (!result || !result.tickets) {
+          throw new Error("Invalid data format from API");
+        }
+
+        result.tickets.forEach(ticket => {
+          ticketsMap[ticket.ticketId] = {
+            fullName: ticket.fullName,
+            teamName: ticket.teamName,
+            role: ticket.role,
+            status: ticket.status
+          };
+        });
+
+        dataLoaded = true;
+        setStatus("SCANNER READY");
+
+      } catch (err) {
+        console.error("Fetch Error Details:", err);
+        setStatus("AUTH / CORS ERROR");
+        // Show more info to the user/developer
+        resultTitle.textContent = "✘ API ERROR";
+        detailsDiv.innerHTML = `<div class="meta" style="color:var(--r)">Failed to connect to Google Script.</div>
+                               <div class="meta">Check if Script is deployed for 'Anyone'.</div>`;
+        detailsDiv.style.display = "block";
+        overlay.className = "overlay show bad";
+        doneBtn.disabled = false;
+        doneBtn.textContent = "RETRY";
+      }
+    }
+
+    // ✅ UPDATED VALIDATION
+    function validateTicketLocally(ticketId) {
+      const ticket = ticketsMap[ticketId];
+
+      if (!ticket) return { status: "INVALID" };
+
+      if (ticket.status === "USED") {
+        return {
+          status: "ALREADY_USED",
+          ticketId,
+          fullName: ticket.fullName,
+          teamName: ticket.teamName,  // ✅ FIX
+          role: ticket.role           // ✅ FIX
+        };
+      }
+
+      ticket.status = "USED";
+
+      return {
+        status: "VALID",
+        ticketId,
+        fullName: ticket.fullName,
+        teamName: ticket.teamName,    // ✅ FIX
+        role: ticket.role             // ✅ FIX
+      };
+    }
+
+    // rest SAME (no change)
+    function syncTicketUpdate(ticketId) {
+      fetch(`${API_URL}?action=update&ticketId=${ticketId}&newStatus=USED`)
+        .then(r => { if (!r.ok) console.error("Sync failed for", ticketId) })
+        .catch(e => console.error("Sync error:", e));
+    }
+
+    async function onScanSuccess(decodedText) {
+      const ticketId = sanitize(decodedText);
+      if (!ticketId || processing) return;
+
+      processing = true;
+      await stopScanner();
+
+      const result = validateTicketLocally(ticketId);
+
+      if (result.status === "VALID") {
+        showResult("VALID", result);
+        syncTicketUpdate(ticketId);
+      } else if (result.status === "ALREADY_USED") {
+        showResult("ALREADY_USED", result);
+      } else {
+        showResult("INVALID", { ticketId });
+      }
+    }
+
+    async function startScanner() {
+      if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+
+      try {
+        await html5QrCode.start(
+          { facingMode: "environment" },
+          { fps: 25, qrbox: 270, formatsToSupport: SUPPORTED_FORMATS },
+          onScanSuccess
+        );
+        scannerRunning = true;
+      } catch (err) {
+        console.error("Scanner start failed:", err);
+        setStatus("CAMERA ERROR");
+      }
+    }
+
+    async function stopScanner() {
+      if (html5QrCode && scannerRunning) {
+        await html5QrCode.stop();
+        scannerRunning = false;
+      }
+    }
+
+    doneBtn.addEventListener("click", async () => {
+      overlay.className = "overlay";
+      doneBtn.textContent = "DONE"; // Reset text
+      processing = false;
+
+      // If data load failed earlier, retry before starting scanner
+      if (!dataLoaded) {
+        await loadAllTickets();
+        if (!dataLoaded) return; // Stay on error screen if still failing
+      }
+
+      await startScanner();
+    });
+
+    (async () => {
+      await loadAllTickets();
+      if (dataLoaded) {
+        await startScanner();
+      }
+    })();
+  </script>
+</body>
+
+</html>
