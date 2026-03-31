@@ -305,6 +305,17 @@
       letter-spacing: .08em;
     }
 
+    .d-size {
+      padding: 10px;
+      border: 1px solid rgba(255, 255, 0, .4);
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: bold;
+      color: var(--y);
+      letter-spacing: .15em;
+      background: rgba(255, 255, 0, .05);
+    }
+
     .d-status {
       padding: 10px;
       border-radius: 6px;
@@ -478,6 +489,7 @@
       const tid = payload.ticketId || "";
       const team = payload.teamName || "";
       const role = payload.role || "";
+      const size = payload.size || "";
 
       if (type === "VALID") {
         overlay.className = "overlay show ok";
@@ -487,6 +499,7 @@
        ${name ? `<div class="d-name">Name: ${name}</div>` : ""}
        ${team ? `<div class="d-name">Team: ${team}</div>` : ""}
        ${role ? `<div class="d-name">Role: ${role}</div>` : ""}
+       ${size ? `<div class="d-size">👕 SIZE: ${size}</div>` : ""}
        <div class="d-status allowed">✓ ALLOWED</div>`;
 
       } else if (type === "ALREADY_USED") {
@@ -497,6 +510,7 @@
        ${name ? `<div class="d-name">Name: ${name}</div>` : ""}
        ${team ? `<div class="d-name">Team: ${team}</div>` : ""}
        ${role ? `<div class="d-name">Role: ${role}</div>` : ""}
+       ${size ? `<div class="d-size">👕 SIZE: ${size}</div>` : ""}
        <div class="d-status used">✗ ALREADY SCANNED</div>`;
 
       } else {
@@ -533,7 +547,8 @@
             fullName: ticket.fullName,
             teamName: ticket.teamName,
             role: ticket.role,
-            status: ticket.status
+            status: ticket.status,
+            size: ticket.size
           };
         });
 
@@ -565,8 +580,9 @@
           status: "ALREADY_USED",
           ticketId,
           fullName: ticket.fullName,
-          teamName: ticket.teamName,  // ✅ FIX
-          role: ticket.role           // ✅ FIX
+          teamName: ticket.teamName,
+          role: ticket.role,
+          size: ticket.size
         };
       }
 
@@ -576,8 +592,9 @@
         status: "VALID",
         ticketId,
         fullName: ticket.fullName,
-        teamName: ticket.teamName,    // ✅ FIX
-        role: ticket.role             // ✅ FIX
+        teamName: ticket.teamName,
+        role: ticket.role,
+        size: ticket.size
       };
     }
 
